@@ -3,7 +3,9 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.9%2B-blue" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/TensorFlow-Keras-FF6F00" alt="TensorFlow + Keras" />
-  <img src="https://img.shields.io/badge/Status-Research%20Demo-success" alt="Status" />
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License" />
+  <img src="https://img.shields.io/github/stars/HR07xx/credit-card-fraud-deteection?style=flat-square" alt="GitHub Stars" />
+  <img src="https://img.shields.io/github/license/HR07xx/credit-card-fraud-deteection?style=flat-square" alt="License" />
 </p>
 
 This repository demonstrates how to detect fraudulent credit-card transactions using an autoencoder-based anomaly detection approach in Keras. The model learns the patterns of legitimate transactions and flags unusually high reconstruction errors as suspicious activity.
@@ -14,12 +16,14 @@ The implementation follows the methodology described in the original blog post: 
 
 - [Overview](#overview)
 - [Why Autoencoders?](#why-autoencoders)
+- [Architecture](#architecture)
 - [Workflow Overview](#workflow-overview)
 - [Repository Structure](#repository-structure)
 - [Dataset](#dataset)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Training and Evaluation](#training-and-evaluation)
+- [Results](#results)
 - [Notes](#notes)
 - [License](#license)
 - [Reference Book](#reference-book)
@@ -39,6 +43,25 @@ This notebook-based project includes:
 - saving trained model artifacts and logs
 
 ## Why Autoencoders?
+
+Fraudulent transactions represent a tiny fraction of total card activity. That makes supervised learning difficult because the model can easily learn to favor the majority class. Autoencoders are well-suited for this because they learn to reconstruct normal inputs; abnormal transactions tend to produce much larger errors and are therefore easier to flag.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Transaction vector] --> B[Encoder]
+    B --> C[Latent bottleneck]
+    C --> D[Decoder]
+    D --> E[Reconstructed transaction]
+    A --> F[Reconstruction error]
+    E --> F
+    F --> G{Error > threshold?}
+    G -->|No| H[Normal transaction]
+    G -->|Yes| I[Potential fraud alert]
+```
+
+## Workflow Overview
 
 Fraudulent transactions represent a tiny fraction of total card activity. That makes supervised learning difficult because the model can easily learn to favor the majority class. Autoencoders are well-suited for this because they learn to reconstruct normal inputs; abnormal transactions tend to produce much larger errors and are therefore easier to flag.
 
@@ -157,6 +180,23 @@ You can view the training logs with TensorBoard:
 ```bash
 tensorboard --logdir=logs
 ```
+
+## Results
+
+After running the notebook, you can evaluate the trained autoencoder with a reconstruction-error threshold and summarize the final fraud-detection metrics.
+
+> Replace the example values below with the actual metrics from your local training run.
+
+| Metric | Typical interpretation | Example placeholder |
+| --- | --- | --- |
+| Training loss | Reconstruction error on normal transactions | ~0.001 - 0.01 |
+| Validation loss | Generalization quality | ~0.002 - 0.02 |
+| Threshold | Error cutoff used for flagging anomalies | selected from validation distribution |
+| Precision | Share of flagged cases that are truly fraudulent | update after evaluation |
+| Recall | Fraction of actual frauds successfully detected | update after evaluation |
+| F1 score | Balance between precision and recall | update after evaluation |
+
+The notebook typically shows a clear separation between normal and anomalous transactions once the threshold is chosen. The final result is a fraud detector that prioritizes unusual reconstruction error rather than using a fully supervised model on a highly imbalanced dataset.
 
 ## Notes
 
