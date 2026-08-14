@@ -1,25 +1,46 @@
 # Credit Card Fraud Detection using Autoencoders in Keras
 
-This repository demonstrates how to detect fraudulent credit-card transactions using an autoencoder-based anomaly detection approach in Keras. The model learns the normal behavior of genuine transactions and flags entries with unusually high reconstruction error as suspicious.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.9%2B-blue" alt="Python 3.9+" />
+  <img src="https://img.shields.io/badge/TensorFlow-Keras-FF6F00" alt="TensorFlow + Keras" />
+  <img src="https://img.shields.io/badge/Status-Research%20Demo-success" alt="Status" />
+</p>
 
-The project is based on the article and methodology described in the original blog post: [Credit Card Fraud Detection using Autoencoders in Keras](https://www.curiousily.com/posts/credit-card-fraud-detection-using-autoencoders-in-keras/).
+This repository demonstrates how to detect fraudulent credit-card transactions using an autoencoder-based anomaly detection approach in Keras. The model learns the patterns of legitimate transactions and flags unusually high reconstruction errors as suspicious activity.
+
+The implementation follows the methodology described in the original blog post: [Credit Card Fraud Detection using Autoencoders in Keras](https://www.curiousily.com/posts/credit-card-fraud-detection-using-autoencoders-in-keras/).
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Why Autoencoders?](#why-autoencoders)
+- [Workflow Overview](#workflow-overview)
+- [Repository Structure](#repository-structure)
+- [Dataset](#dataset)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Training and Evaluation](#training-and-evaluation)
+- [Notes](#notes)
+- [License](#license)
+- [Reference Book](#reference-book)
 
 ## Overview
 
-Credit-card fraud detection is a classic anomaly detection problem because fraudulent transactions are rare and the dataset is highly imbalanced. Instead of training a classifier on a balanced labeled dataset, this approach learns the distribution of normal transactions and treats large deviations as anomalies.
+Credit-card fraud detection is a classic anomaly detection problem because fraudulent transactions are rare and the dataset is highly imbalanced. Instead of training a standard classifier on a skewed dataset, this project trains an autoencoder to learn what normal transactions look like and then identifies outliers by measuring reconstruction error.
 
-This repository includes a notebook-based implementation that:
+This notebook-based project includes:
 
-- loads the Kaggle credit-card fraud dataset
-- explores and prepares the data
-- trains an autoencoder on legitimate transactions
-- computes reconstruction errors to detect anomalies
-- evaluates the model against provided labels
-- saves the trained model and TensorBoard logs
+- loading the Kaggle credit-card fraud dataset
+- exploring class imbalance and feature distributions
+- preprocessing and standardization
+- training an autoencoder on normal transactions
+- computing reconstruction error for anomaly detection
+- evaluating the classifier-like detection results using labeled data
+- saving trained model artifacts and logs
 
 ## Why Autoencoders?
 
-Fraudulent transactions represent a very small percentage of total activity, so standard supervised learning can struggle with class imbalance. Autoencoders are useful because they learn to reconstruct normal input and highlight abnormal behavior through high reconstruction loss.
+Fraudulent transactions represent a tiny fraction of total card activity. That makes supervised learning difficult because the model can easily learn to favor the majority class. Autoencoders are well-suited for this because they learn to reconstruct normal inputs; abnormal transactions tend to produce much larger errors and are therefore easier to flag.
 
 ## Workflow Overview
 
@@ -43,44 +64,54 @@ flowchart TD
     D --> E[Train autoencoder]
     E --> F[Measure reconstruction loss]
     F --> G[Choose anomaly threshold]
-    G --> H[Evaluate accuracy, precision, recall, confusion matrix]
+    G --> H[Evaluate precision, recall, and confusion matrix]
     H --> I[Save model and logs]
 ```
 
 ## Repository Structure
 
-- `fraud_detection.ipynb` - main notebook with data loading, model training, and evaluation
-- `model.h5` - trained Keras model checkpoint
-- `logs/` - TensorBoard logs generated during training
-- `LICENSE` - project license
-- `README.md` - project overview and setup instructions
+```text
+.
+├── README.md
+├── LICENSE
+├── requirements.txt
+├── fraud_detection.ipynb
+├── model.h5
+├── logs/
+└── data/
+    └── creditcard.csv   # downloaded from Kaggle
+```
 
 ## Dataset
 
 This project uses the public Kaggle credit-card fraud dataset.
 
-The dataset contains 284,807 transactions with 492 fraud examples. The original features have been anonymized by PCA, while `Time` and `Amount` remain as raw numerical values.
+It contains 284,807 transactions, including 492 fraud cases. The features have been anonymized using PCA, while `Time` and `Amount` remain as raw values.
 
 ### Data Preparation
 
-The notebook expects the dataset file at:
+Place the Kaggle dataset in the repository as:
 
 - `data/creditcard.csv`
 
-The dataset is not committed to the repository, so you need to download it from Kaggle and place it in the `data/` folder.
+The dataset is intentionally not included in version control because it is large and should be downloaded separately from Kaggle.
 
-If you downloaded the dataset archive from Kaggle, extract it into the `data` folder before running the notebook.
+## Installation
 
-## Requirements
+The original implementation was built with older TensorFlow and Keras versions, but it can still run in a modern environment with compatible dependencies.
 
-The original implementation was created with older TensorFlow and Keras versions, but it can be run in a modern Python environment with compatible dependencies.
+### 1. Clone the Repository
 
-### Install Dependencies
+```bash
+git clone https://github.com/HR07xx/credit-card-fraud-deteection.git
+cd credit-card-fraud-deteection
+```
+
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
 ```
 
 On Windows PowerShell:
@@ -88,55 +119,61 @@ On Windows PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
 ## Quick Start
 
-1. Clone the repository.
-2. Download the Kaggle dataset and place it in `data/creditcard.csv`.
-3. Create a virtual environment and install dependencies.
-4. Launch Jupyter:
+1. Download the Kaggle dataset and save it as `data/creditcard.csv`.
+2. Activate the virtual environment.
+3. Launch Jupyter Notebook:
 
 ```bash
 jupyter notebook
 ```
 
-5. Open `fraud_detection.ipynb` and run the notebook cells in order.
+4. Open `fraud_detection.ipynb` and run the cells in order.
 
 ## Training and Evaluation
 
-The notebook follows this process:
+The notebook performs the following steps:
 
 - data loading and inspection
-- train/validation splitting
 - feature scaling and preprocessing
-- training the autoencoder on normal transactions
-- measuring reconstruction error
-- setting the anomaly threshold
-- evaluating model performance with detection metrics
-- saving the trained model and logs
+- train/validation split
+- autoencoder training on normal transactions
+- reconstruction loss calculation
+- anomaly threshold selection
+- model evaluation using fraud labels
+- saving the trained model and TensorBoard logs
 
-## Notes
-
-- This project was originally built with an older TensorFlow/Keras stack, so minor compatibility updates may be needed with modern versions.
-- The dataset is intentionally excluded from version control to avoid committing large files.
-- You can inspect training metrics using TensorBoard:
+You can view the training logs with TensorBoard:
 
 ```bash
 tensorboard --logdir=logs
 ```
 
+## Notes
+
+- This project was originally developed with an older TensorFlow/Keras stack, so minor compatibility adjustments may be required depending on the installed versions.
+- The dataset is intentionally excluded from version control to avoid committing large files.
+- The model file `model.h5` is included as a sample checkpoint, but retraining is recommended for your own environment.
+
 ## License
 
-This project is licensed under the MIT License. See the `LICENSE` file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-### Hands-On Machine Learning from Scratch
+## Reference Book
 
-Interested in deeper understanding of machine learning algorithms? Implement them in Python from scratch:
+Interested in learning the fundamentals of machine learning by implementing algorithms from scratch?
 
 <a href="https://leanpub.com/hmls" target="_blank">
-  <img src="https://raw.githubusercontent.com/curiousily/Machine-Learning-from-Scratch/master/.github/book-cover.png" width="250">
+  <img src="https://raw.githubusercontent.com/curiousily/Machine-Learning-from-Scratch/master/.github/book-cover.png" width="250" alt="Hands-On Machine Learning from Scratch" />
 </a>
 
 <a href="https://leanpub.com/hmls" target="_blank">Read the book here</a>
